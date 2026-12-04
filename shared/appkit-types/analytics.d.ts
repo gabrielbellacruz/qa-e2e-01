@@ -5,24 +5,17 @@ import type { SQLTypeMarker, SQLStringMarker, SQLNumberMarker, SQLBooleanMarker,
 
 declare module "@databricks/appkit-ui/react" {
   interface QueryRegistry {
-    vendas_exemplo: {
-        name: "vendas_exemplo";
-        parameters: {
-          /** INT - use sql.int() */
-          ate_mes: SQLNumberMarker;
-        };
-        result: Array<{
-          /** @sqlType STRING */
-          mes: string;
-          /** @sqlType INT */
-          mes_num: number;
-          /** @sqlType INT */
-          receita: number;
-          /** @sqlType INT */
-          despesas: number;
-          /** @sqlType INT */
-          clientes: number;
-        }>;
-      };
+    corridas_por_dia: {
+      name: "corridas_por_dia";
+      parameters: Record<string, never>;
+      result: Array<{
+        /** @sqlType DATE */
+        dia: string;
+        /** @sqlType STRING */
+        dia_formatado: string;
+        /** @sqlType BIGINT */
+        total_corridas: number;
+      }>;
+    };
   }
 }
