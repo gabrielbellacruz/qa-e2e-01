@@ -1,57 +1,31 @@
-import { useMemo, useState } from 'react';
 import {
-  BarChart,
   Card,
   CardContent,
   CardHeader,
   CardTitle,
-  Label,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
+  LineChart,
   useAnalyticsQuery,
 } from '@databricks/appkit-ui/react';
-import { sql } from '@databricks/appkit-ui/js';
 import { Indicador } from '@/components/Indicador';
-import { formatarMoeda, formatarNumero, formatarPercentual, margem, somar } from '@/lib/format';
+import { formatarNumero, somar } from '@/lib/format';
 
-const MESES = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+/** A consulta não tem filtros; objeto fixo evita consultas repetidas. */
+const SEM_PARAMETROS: Record<string, never> = {};
 
-/** Página inicial do app: indicadores e gráfico a partir de config/queries/vendas_exemplo.obo.sql. */
+/** Página inicial: total de corridas de táxi por dia (config/queries/corridas_por_dia.obo.sql). */
 export function Inicio() {
-  const [ateMes, setAteMes] = useState(12);
-  const parametros = useMemo(() => ({ ate_mes: sql.int(ateMes) }), [ateMes]);
-  const { data, loading, error } = useAnalyticsQuery('vendas_exemplo', parametros);
+  const { data, loading, error } = useAnalyticsQuery('corridas_por_dia', SEM_PARAMETROS);
 
   const linhas = data ?? [];
-  const receita = somar(linhas, (l) => l.receita);
-  const despesas = somar(linhas, (l) => l.despesas);
+  const totalGeral = somar(linhas, (l) => l.total_corridas);
   const pronto = !loading && !error;
+  const vazio = pronto && linhas.length === 0;
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-6">
-      <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-        <div>
-          <h2 className="text-2xl font-bold text-foreground">Visão geral</h2>
-          <p className="text-sm text-muted-foreground">Dados de exemplo. Peça ao assistente para usar os seus dados.</p>
-        </div>
-        <div className="w-full space-y-2 md:w-56">
-          <Label htmlFor="ate-mes">Período</Label>
-          <Select value={String(ateMes)} onValueChange={(valor) => setAteMes(Number(valor))}>
-            <SelectTrigger id="ate-mes">
-              <SelectValue placeholder="Ano inteiro" />
-            </SelectTrigger>
-            <SelectContent>
-              {MESES.map((mes, i) => (
-                <SelectItem key={mes} value={String(i + 1)}>
-                  {i === 11 ? 'Ano inteiro' : `Jan até ${mes}`}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
+      <div>
+        <h2 className="text-2xl font-bold text-foreground">Corridas de táxi</h2>
+        <p className="text-sm text-muted-foreground">Quantidade de corridas realizadas em cada dia.</p>
       </div>
 
       {error && (
@@ -60,26 +34,31 @@ export function Inicio() {
         </div>
       )}
 
+      {vazio && (
+        <div className="rounded-md bg-muted p-3 text-sm text-muted-foreground">
+          Nenhuma corrida encontrada nos dados disponíveis.
+        </div>
+      )}
+
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-        <Indicador titulo="Receita" valor={pronto ? formatarMoeda(receita) : null} />
-        <Indicador titulo="Margem" valor={pronto ? formatarPercentual(margem(receita, despesas)) : null} />
         <Indicador
-          titulo="Clientes no último mês"
-          valor={pronto ? formatarNumero(linhas.at(-1)?.clientes ?? 0) : null}
+          titulo="Total de corridas"
+          valor={pronto ? formatarNumero(totalGeral) : null}
+          descricao={pronto && !vazio ? `Em ${formatarNumero(linhas.length)} dias` : undefined}
         />
       </div>
 
       <Card className="min-w-0">
         <CardHeader>
-          <CardTitle>Receita e despesas por mês</CardTitle>
+          <CardTitle>Corridas por dia</CardTitle>
         </CardHeader>
         <CardContent>
-          <BarChart
-            queryKey="vendas_exemplo"
-            parameters={parametros}
-            xKey="mes"
-            yKey={['receita', 'despesas']}
-            ariaLabel="Receita e despesas por mês"
+          <LineChart
+            queryKey="corridas_por_dia"
+            parameters={SEM_PARAMETROS}
+            xKey="dia_formatado"
+            yKey={['total_corridas']}
+            ariaLabel="Total de corridas de táxi por dia"
           />
         </CardContent>
       </Card>

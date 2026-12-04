@@ -10,20 +10,19 @@ import { describe, expect, test } from 'vitest';
 
 const ENV = { DATABRICKS_WAREHOUSE_ID: 'warehouse-de-teste' };
 
+// Dados fictícios (não são dados reais da tabela).
 const LINHAS = [
-  ['Jan', 1, 65000, 45000, 850],
-  ['Fev', 2, 72000, 48000, 920],
+  ['2000-01-01', '01/01/2000', 111],
+  ['2000-01-02', '02/01/2000', 222],
 ];
 const COLUNAS = [
-  { name: 'mes', type_name: 'STRING' },
-  { name: 'mes_num', type_name: 'INT' },
-  { name: 'receita', type_name: 'INT' },
-  { name: 'despesas', type_name: 'INT' },
-  { name: 'clientes', type_name: 'INT' },
+  { name: 'dia', type_name: 'DATE' },
+  { name: 'dia_formatado', type_name: 'STRING' },
+  { name: 'total_corridas', type_name: 'BIGINT' },
 ];
 
 describe('app (integração)', () => {
-  test('executa a consulta de exemplo em nome do usuário (OBO)', async () => {
+  test('executa a consulta de corridas por dia em nome do usuário (OBO)', async () => {
     const app = await createTestApp({
       plugins: [analytics()],
       env: ENV,
@@ -32,13 +31,13 @@ describe('app (integração)', () => {
       },
     });
     try {
-      const res = await app.post('/api/analytics/query/vendas_exemplo', {
-        body: { parameters: { ate_mes: { __sql_type: 'INT', value: '2' } } },
+      const res = await app.post('/api/analytics/query/corridas_por_dia', {
+        body: { parameters: {} },
         obo: true,
       });
       expect(res.status).toBe(200);
       const corpo = await res.text();
-      expect(corpo).toContain('Fev');
+      expect(corpo).toContain('02/01/2000');
     } finally {
       await app.close();
     }
