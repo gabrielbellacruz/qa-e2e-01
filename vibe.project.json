@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "project": {
-    "name": "Meu App",
-    "slug": "vibe-app",
-    "area": "geral"
+    "name": "QA Painel Taxi",
+    "slug": "qa-e2e-01",
+    "area": "qa-e2e"
   },
   "apps": {
-    "dev": "vibe-app-dev",
-    "staging": "vibe-app-stg",
-    "prod": "vibe-app"
+    "dev": "qa-e2e-01-dev",
+    "staging": "qa-e2e-01-stg",
+    "prod": "qa-e2e-01"
   },
   "style": {
     "theme": "databricks",

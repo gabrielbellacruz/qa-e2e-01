@@ -1,4 +1,4 @@
-# Meu App
+# QA Painel Taxi
 
 App de dados criado com o **Databricks Vibe Studio**: Databricks App (AppKit: React + Node.js),
 publicado por GitHub Actions com Databricks Asset Bundle.
@@ -50,3 +50,5 @@ Por GitHub Environment (`staging`, `prod`): variáveis `DATABRICKS_HOST`, `DATAB
 `DATABRICKS_WAREHOUSE_ID`, `DATABRICKS_TOKEN_AUDIENCE` (ID da conta) e, só se não houver OIDC, o
 secret `DATABRICKS_CLIENT_SECRET`. Veja [`terraform/README.md`](terraform/README.md).
 Variável opcional do repositório: `SMOKE_TEST=false` desliga o smoke test pós-deploy.
+
+Quero um painel simples com o total de corridas de táxi por dia.

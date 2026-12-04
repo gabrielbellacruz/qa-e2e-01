@@ -1,5 +1,5 @@
 {
-  "name": "vibe-app",
+  "name": "qa-e2e-01",
   "version": "1.0.0",
   "main": "dist/server.js",
   "type": "module",
